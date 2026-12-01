@@ -216,6 +216,9 @@
                     <button onclick="switchMainTab('topic', this)" class="nav-tab px-5 py-3.5 text-sm sm:text-base flex items-center gap-1.5 shrink-0">
                         <span>🌟</span> Chủ đề
                     </button>
+                    <button onclick="switchMainTab('mockexam', this)" class="nav-tab px-5 py-3.5 text-sm sm:text-base flex items-center gap-1.5 shrink-0">
+                        <span>🎯</span> Luyện thi
+                    </button>
                 </div>
             </div>
         </header>
@@ -360,6 +363,11 @@
                 <!-- TAB 7: SÁCH BÀI TẬP (WORKBOOK) -->
                 <section id="tab-workbook" class="tab-content hidden space-y-6">
                     <div id="workbook-container" class="space-y-6"></div>
+                </section>
+
+                <!-- TAB 8: LUYỆN THI MÔ PHỎNG HSK 3 -->
+                <section id="tab-mockexam" class="tab-content hidden space-y-6">
+                    <div id="mock-exam-container" class="space-y-6"></div>
                 </section>
             </main>
         </div>
@@ -529,13 +537,88 @@
         </div>
     </div>
 
+    <!-- ================= MODAL ADMIN QUẢN LÝ ĐỀ THI ================= -->
+    <div id="mock-admin-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                    <span class="text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-bold">CMS Quản trị Đề thi HSK 3</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">Chỉnh sửa đề, đáp án & Xuất file dữ liệu</h3>
+                </div>
+                <button onclick="toggleModal('mock-admin-modal', false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="mock-admin-body"></div>
+        </div>
+    </div>
+
     <!-- NẠP DANH MỤC DỮ LIỆU BÀI HỌC & SÁCH BÀI TẬP -->
     <script src="book-index.js"></script>
+
+    <!-- NẠP DỮ LIỆU ĐỀ THI MÔ PHỎNG TỪNG BÀI (THƯ MỤC data/) -->
+    <script src="data/mock_3_5.js"></script>
 
     <!-- NẠP CÁC MODULE XỬ LÝ GIAO DIỆN -->
     <script src="workbook.js"></script>
     <script src="tab-phieubaitap.js"></script>
+    <script src="js/mock-exam.js"></script>
     <script src="excel-sync.js"></script>
     <script src="app.js"></script>
+
+    <!-- FALLBACK TỰ ĐỘNG HIỂN THỊ DANH SÁCH QUYỂN NẾU SCRIPT NGOÀI CHƯA NẠP KỊP -->
+    <script>
+        (function ensureBooksGridRendered() {
+            function renderFallbackBooks() {
+                var grid = document.getElementById('books-grid');
+                if (!grid || grid.children.length > 0) return;
+                if (typeof renderBooksGrid === 'function') {
+                    renderBooksGrid();
+                    return;
+                }
+                var fallbackBooks = [
+                    { code: "1", name: "Quyển 1" },
+                    { code: "2", name: "Quyển 2" },
+                    { code: "3", name: "Quyển 3" },
+                    { code: "4A", name: "Quyển 4A" },
+                    { code: "4B", name: "Quyển 4B" },
+                    { code: "5A", name: "Quyển 5A" },
+                    { code: "5B", name: "Quyển 5B" },
+                    { code: "6A", name: "Quyển 6A" },
+                    { code: "6B", name: "Quyển 6B" }
+                ];
+                grid.innerHTML = fallbackBooks.map(function(book) {
+                    var allLessons = Object.entries(window.HSK_LESSONS || {});
+                    var lessons = allLessons.filter(function(item) { return item[1] && item[1].bookCode === book.code; });
+                    var hasData = lessons.length > 0;
+                    var statusText = hasData ? (lessons.length + " bài đã nạp") : "Chưa có bài";
+                    var badgeClass = hasData
+                        ? "border-amber-500/80 text-amber-800 bg-amber-50/40"
+                        : "border-slate-300 text-slate-400 bg-slate-50/50";
+                    var progress = hasData ? Math.min(100, Math.round((lessons.length / 18) * 100)) : 0;
+                    return '<div onclick="if(typeof handleBookClick===\'function\'){handleBookClick(\'' + book.code + '\')}else{alert(\'Không tìm thấy file app.js trong thư mục! Hãy kiểm tra lại xem file đã được đặt đúng tên là app.js chưa.\')}" class="book-card rounded-2xl p-5 sm:p-6 cursor-pointer flex flex-col justify-between space-y-4">' +
+                        '<div class="space-y-1">' +
+                            '<div class="text-2xl sm:text-3xl font-bold text-[#a32222] tracking-tight">' + book.code + '</div>' +
+                            '<div class="flex items-center justify-between gap-2 pt-0.5">' +
+                                '<span class="text-base font-bold text-slate-900">' + book.name + '</span>' +
+                                '<span class="px-3 py-0.5 rounded-full border text-xs font-medium ' + badgeClass + '">' + statusText + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">' +
+                            '<div class="h-full bg-[#15803d] rounded-full transition-all duration-300" style="width: ' + progress + '%"></div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderFallbackBooks);
+            } else {
+                renderFallbackBooks();
+            }
+            window.addEventListener('load', renderFallbackBooks);
+            window.addEventListener('hskDataLoaded', function() {
+                if (typeof renderBooksGrid === 'function') renderBooksGrid();
+            });
+            setTimeout(renderFallbackBooks, 400);
+        })();
+    </script>
 </body>
 </html>

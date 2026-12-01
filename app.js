@@ -52,9 +52,11 @@ function initApp() {
     }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initApp);
+} else {
     initApp();
-});
+}
 
 window.addEventListener('hskDataLoaded', () => {
     renderBooksGrid();
@@ -277,6 +279,9 @@ function switchLessonByKey(key) {
     if (typeof renderWorkbookSection === 'function') {
         renderWorkbookSection();
     }
+    if (typeof renderMockExamSection === 'function') {
+        renderMockExamSection();
+    }
 }
 
 function buildFilterBars() {
@@ -323,6 +328,9 @@ function switchMainTab(tabId, btn) {
     btn.classList.add('active');
     document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
     document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+    if (tabId === 'mockexam' && typeof renderMockExamSection === 'function') {
+        renderMockExamSection();
+    }
 }
 
 function toggleModal(modalId, show) {
@@ -941,7 +949,7 @@ Hãy trả lời ngắn gọn, rõ ràng bằng tiếng Việt theo đúng 4 g�
 - Pinyin & Dịch nghĩa: [Pinyin của câu chuẩn] — [Nghĩa tiếng Việt]`;
 
     try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
