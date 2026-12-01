@@ -1,6 +1,6 @@
-// Bài 10: 你明天再把书还给我 (New HSK Course 3 Workbook - Lesson 10)
-const hsk3Lesson10 = {
-  lesson: 10,
+window.HSK_WORKBOOKS = window.HSK_WORKBOOKS || {};
+window.HSK_WORKBOOKS["3_10"] = {
+  "lessonNum": 10,
   title: "你明天再把书还给我",
   englishTitle: "You can return the book to me tomorrow",
 
@@ -247,5 +247,3 @@ const hsk3Lesson10 = {
     }
   }
 };
-
-export default hsk3Lesson10;
